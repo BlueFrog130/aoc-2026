@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="Benchmark/Benchmark.csproj" />
-  <Project Path="Day1/Day1.csproj" />
-  <Project Path="Shared/Shared.csproj" />
-</Solution>
