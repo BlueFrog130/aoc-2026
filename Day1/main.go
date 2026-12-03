@@ -2,8 +2,8 @@ package main
 
 import (
 	_ "embed"
-	"slices"
 	"strconv"
+	"strings"
 
 	"aoc2026/shared"
 )
@@ -18,48 +18,27 @@ func main() {
 
 type day1 struct{}
 
-func (d day1) Part1(input string) string {
-	// Contains the counts, input is 100-999
-	var table [899]uint16
-
-	for v := range shared.Map(shared.LinesSeq(input), func(l string) uint16 {
-		val, err := strconv.ParseUint(l, 10, 16)
-		if err != nil {
-			panic(err)
-		}
-		return uint16(val)
-	}) {
-		idx := v - 101
-		table[idx]++
+func (day1) Part1(input string) string {
+	var counts [1000]int
+	for line := range strings.Lines(input) {
+		counts[shared.Atoi(line)]++
 	}
 
-	maxes := [...]int{-1, -1, -1}
-
-	for i := range 3 {
-		for j, v := range table {
-			switch maxes[i] {
-			case -1:
-				maxes[i] = j
-			default:
-				if slices.Contains(maxes[:], j) {
-					continue
-				}
-				if v > table[maxes[i]] {
-					maxes[i] = j
-				}
-			}
+	var top [3]int // values, ordered by count (highest first)
+	for v, c := range counts {
+		switch {
+		case c > counts[top[0]]:
+			// set this to firsr slot, bump other 2
+			top = [3]int{v, top[0], top[1]}
+		case c > counts[top[1]]:
+			// swap this for 2, move 2 to 3
+			top[1], top[2] = v, top[1]
+		case c > counts[top[2]]:
+			// swap out 3rd
+			top[2] = v
 		}
 	}
-
-	vals := shared.Map(slices.Values(maxes[:]), func(i int) uint16 {
-		return uint16(i + 101)
-	})
-
-	agg := shared.Reduce(vals, uint64(1), func(acc uint64, x uint16) uint64 {
-		return acc * uint64(x)
-	})
-
-	return strconv.FormatUint(agg, 10)
+	return strconv.Itoa(top[0] * top[1] * top[2])
 }
 
 func (d day1) Part2(input string) string {
