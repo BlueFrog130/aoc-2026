@@ -3,7 +3,6 @@ package main
 import "testing"
 
 func BenchmarkPart1(b *testing.B) {
-	b.ReportAllocs()
 	for b.Loop() {
 		d.Part1(input)
 	}
