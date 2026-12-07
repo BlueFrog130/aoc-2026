@@ -13,8 +13,8 @@ go test -run='^$' -bench=. -benchmem ./...
 <!-- bench:start -->
 | Day | Benchmark | Time/op (median) | B/op | Allocs/op |
 |-----|-----------|-----------------:|-----:|----------:|
-| Day1 | Part1 | 30.74 µs | 16 | 1 |
-| Day1 | Part2 | 31.36 µs | 16 | 1 |
+| day1 | Part1 | 30.74 µs | 16 | 1 |
+| day1 | Part2 | 31.36 µs | 16 | 1 |
 | day2 | Part1 | 4.12 µs | 4 | 1 |
 | day2 | Part2 | 53.44 µs | 4100 | 2 |
 | day2 | Part1Opt | 1.79 µs | 4 | 1 |
