@@ -12,10 +12,12 @@ import (
 //go:embed input.txt
 var input string
 var d = day2{}
-var dOpt = day2{}
+var dOpt = day2Opt{}
 
 func main() {
 	shared.Run(input, d)
+
+	shared.Run(input, dOpt)
 }
 
 type day2 struct{}
@@ -72,6 +74,41 @@ func (d day2) Part2(input string) string {
 				break
 			}
 		}
+	}
+
+	return strconv.Itoa(dist)
+}
+
+type day2Opt struct{}
+
+const track = "roygbv"
+
+func (d day2Opt) Part1(input string) string {
+	trackPos := [256]int{'r': 0, 'o': 1, 'y': 2, 'g': 3, 'b': 4, 'v': 5}
+
+	dist, cur := 0, 0
+
+	for _, target := range input {
+		next := trackPos[target]
+		// Steps forward from cur to next, same color loops around (6)
+		dist += (next-cur+len(track)-1)%len(track) + 1
+		cur = next
+	}
+
+	return strconv.Itoa(dist)
+}
+
+func (d day2Opt) Part2(input string) string {
+	counts := [256]int{'r': 0, 'o': 0, 'y': 0, 'g': 0, 'b': 0, 'v': 0}
+
+	for _, r := range input {
+		counts[r]++
+	}
+
+	dist := 1 // starting at 1 to account for the start at 'r', assumes no missing 'r' inputs
+
+	for _, c := range track {
+		dist += counts[c]*6 - 1
 	}
 
 	return strconv.Itoa(dist)
