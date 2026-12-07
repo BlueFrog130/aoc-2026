@@ -1,0 +1,54 @@
+name: Benchmarks
+
+on:
+  push:
+    branches: [main]
+    paths: ['**.go', '**/input.txt', 'go.mod', '.github/**']
+  pull_request:
+    paths: ['**.go', '**/input.txt', 'go.mod', '.github/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Run benchmarks
+        run: go test -run='^$' -bench=. -benchmem -count=6 ./... | tee bench.txt
+
+      - name: Build table
+        run: |
+          awk -v goversion="$(go env GOVERSION)" -v sha="$GITHUB_SHA" -v repo="$GITHUB_REPOSITORY" \
+              -v date="$(date -u +%Y-%m-%d)" -f .github/scripts/bench-table.awk bench.txt > bench.md
+          cat bench.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bench
+          path: bench.txt
+
+      - name: Update README
+        if: github.event_name != 'pull_request'
+        run: |
+          awk -v f=bench.md '
+            /<!-- bench:start -->/ { print; while ((getline l < f) > 0) print l; skip = 1; next }
+            /<!-- bench:end -->/   { skip = 0 }
+            !skip' README.md > README.tmp && mv README.tmp README.md
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "bench: update README [skip ci]"
+          git pull --rebase && git push
