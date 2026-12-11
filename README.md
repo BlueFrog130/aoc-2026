@@ -13,12 +13,14 @@ go test -run='^$' -bench=. -benchmem ./...
 <!-- bench:start -->
 | Day | Benchmark | Time/op (median) | B/op | Allocs/op |
 |-----|-----------|-----------------:|-----:|----------:|
-| day1 | Part1 | 30.64 µs | 16 | 1 |
-| day1 | Part2 | 31.32 µs | 16 | 1 |
-| day2 | Part1 | 4.13 µs | 4 | 1 |
-| day2 | Part2 | 53.30 µs | 4100 | 2 |
-| day2 | Part1Opt | 1.79 µs | 4 | 1 |
-| day2 | Part2Opt | 965.1 ns | 4 | 1 |
+| day1 | Part1 | 16.87 µs | 16 | 1 |
+| day1 | Part2 | 16.62 µs | 16 | 1 |
+| day2 | Part1 | 1.79 µs | 4 | 1 |
+| day2 | Part2 | 29.17 µs | 4100 | 2 |
+| day2 | Part1Opt | 1.19 µs | 4 | 1 |
+| day2 | Part2Opt | 557.1 ns | 4 | 1 |
+| day3 | Part1 | 69.80 µs | 26067 | 144 |
+| day3 | Part2 | 7.89 ms | 26068 | 144 |
 
-<sub>GitHub Actions `ubuntu-latest` · AMD EPYC 7763 64-Core Processor · go1.27.4 · median of 6 runs · [`57b737f`](https://github.com/BlueFrog130/aoc-2026/commit/57b737f1d4aed6d5b3de980fc30eff2f5192b771) · 2026-12-07</sub>
+<sub>GitHub Actions `ubuntu-latest` · AMD EPYC 9V45 96-Core Processor · go1.27.4 · median of 6 runs · [`4c5e397`](https://github.com/BlueFrog130/aoc-2026/commit/4c5e397758ec42d39d12994fc700f2dfe3a03a17) · 2026-12-11</sub>
 <!-- bench:end -->
