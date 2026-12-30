@@ -25,15 +25,24 @@ type day5 struct{}
 // 4 -> Oct
 // 5 -> Backspace
 
+const (
+	appendDigit = iota
+	multiply
+	divide
+	replace
+	octal
+	backspace
+)
+
 func applyButton(input, command, x, y int) int {
 	switch command {
-	case 0:
+	case appendDigit:
 		return input*10 + x
-	case 1:
+	case multiply:
 		return input * x
-	case 2:
+	case divide:
 		return input / x
-	case 3:
+	case replace:
 		n := input
 		// 0 edge case
 		if n == 0 && x == 0 {
@@ -52,7 +61,7 @@ func applyButton(input, command, x, y int) int {
 			n /= 10
 		}
 		return out
-	case 4:
+	case octal:
 		n := input
 		octal := 0
 		place := 1
@@ -63,7 +72,7 @@ func applyButton(input, command, x, y int) int {
 			place *= 10
 		}
 		return octal
-	case 5:
+	case backspace:
 		return input / 10
 	default:
 		panic("Unknown command")
@@ -75,7 +84,7 @@ type buttonPress struct {
 }
 
 func asiiToInt(char byte) int {
-	return int(char) - 48
+	return int(char) - '0'
 }
 
 func parseCommand(raw string) buttonPress {
@@ -141,5 +150,36 @@ func (day5) Part1(input string) string {
 
 func (d day5) Part2(input string) string {
 	// Make a graph of every possible combination ending in a number < 10000
-	return ""
+	rawCommands := strings.Split(input, " ")
+	commands := make([]buttonPress, len(rawCommands))
+
+	for i, c := range rawCommands {
+		commands[i] = parseCommand(c)
+	}
+
+	first := 0
+	var queue shared.Queue[int]
+	queue.Enqueue(first)
+	seen := shared.NewSet(first)
+	for queue.Len() > 0 {
+		n, _ := queue.Dequeue()
+		// Add all commands as children
+		for _, c := range commands {
+			nextVal := applyButton(n, c.command, c.x, c.y)
+			// Can only handle 4 digits
+			if nextVal > 9999 || seen.Contains(nextVal) {
+				continue
+			}
+			queue.Enqueue(n)
+			seen.Add(nextVal)
+		}
+	}
+
+	sum := 0
+
+	for value := range seen.Values() {
+		sum += value
+	}
+
+	return strconv.Itoa(sum)
 }
